@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Founder-Led QA Audit — AI + Human Conversation Review</title>
+  <meta name="description" content="AI-assisted audits + human judgment. Every conversation reviewed against your rules — so nothing slips through.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: hidden;}
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #0A0A0A;
+      color: #F5F5F0;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      max-width: 100%;
+    }
+    a { color: inherit; text-decoration: none; }
+    ul, ol { list-style: none; }
+
+    /* ===== DESIGN TOKENS ===== */
+    :root {
+      --deep-black: #0A0A0A;
+      --void: #0D0D0D;
+      --surface: #111111;
+      --surface-hover: #1A1A1A;
+      --border: #2A2A2A;
+      --border-subtle: #1F1F1F;
+      --text-primary: #F5F5F0;
+      --text-secondary: #9A9A93;
+      --accent: #FF3B5C;
+      --accent-soft: #FF6B8A;
+      --accent-glow: rgba(255, 59, 92, 0.15);
+      --status-green: #22C55E;
+      --status-green-glow: rgba(34, 197, 94, 0.12);
+      --status-red: #EF4444;
+      --status-amber: #F59E0B;
+      --radius-card: 12px;
+      --radius-btn: 6px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-slow: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      --content-max: 1200px;
+      --page-pad: clamp(1.5rem, 5vw, 3rem);
+      --section-pad: clamp(5rem, 12vh, 8rem);
+    }
+
+    /* ===== TYPOGRAPHY ===== */
+    .h1 {
+      font-size: clamp(3rem, 8vw, 6rem);
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+    .h2 {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--text-primary);
+    }
+    .h3 {
+      font-size: 1.25rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      color: var(--text-primary);
+    }
+    .body {
+      font-size: 1.125rem;
+      font-weight: 400;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+    .body-sm {
+      font-size: 0.9375rem;
+      font-weight: 400;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      line-height: 1.5;
+    }
+    .label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+
+    /* ===== SHARED COMPONENTS ===== */
+
+    /* Navigation */
+    .nav {
+      position: fixed;
+      top: 0; 
+      left: 0; 
+      right: 0;
+      z-index: 50;
+      height: 64px;
+      width: 100%;              /* ADD: force full width */
+      max-width: 100%;          /* ADD: prevent overflow */
+      background: rgba(10, 10, 10, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: var(--transition);
+    } 
+    .nav.scrolled {
+      box-shadow: 0 1px 0 var(--border);
+    }
+    .nav-inner {
+      max-width: var(--content-max);
+      margin: 0 auto;
+      padding: 0 var(--page-pad);
+      height: 100%;
+      width: 100%;              /* ADD: fill parent */
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;    
+    }
+
+    .nav-brand {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--text-primary);
+    }
+    .nav-cta {
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 8px 20px;
+      border-radius: var(--radius-btn);
+      transition: var(--transition);
+    }
+    .nav-cta:hover {
+      background: var(--accent-soft);
+      transform: scale(1.02);
+    }
+
+        /* ADD: Responsive nav adjustments */
+    @media (max-width: 480px) {
+      .nav {
+        height: 56px;           /* slightly smaller on mobile */
+      }
+      .nav-brand {
+        font-size: 0.7rem;
+      }
+      .nav-cta {
+        font-size: 0.8rem;
+        padding: 6px 14px;
+      }
+    }
+
+    /* Section Label */
+    .section-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+    }
+
+    /* CTA Button Primary */
+    .btn-primary {
+      display: inline-block;
+      background: var(--accent);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 16px 36px;
+      border-radius: var(--radius-btn);
+      border: none;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+    .btn-primary:hover {
+      background: var(--accent-soft);
+      transform: scale(1.02);
+      box-shadow: 0 8px 30px rgba(255, 59, 92, 0.3);
+    }
+
+    /* Card Default */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 2rem;
+      transition: var(--transition);
+    }
+    .card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent), 0 20px 60px -15px rgba(255, 59, 92, 0.15);
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      min-height: 600px;
+      overflow: hidden;
+    }
+    .hero-canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(255, 59, 92, 0.12) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 80%, rgba(255, 59, 92, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, #0D0D0D 0%, #0A0A0A 100%);
+      background-size: 200% 200%;
+      opacity: 0;
+      transition: opacity 1.5s ease;
+    }
+    .hero-canvas.active {
+      opacity: 1;
+      animation: gradientShift 20s ease infinite;
+    }
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .hero-text {
+      position: absolute;
+      z-index: 1;
+      bottom: 12vh;
+      left: var(--page-pad);
+      max-width: 700px;
+    }
+    .hero-line {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    .hero-sub {
+      margin-top: 1.5rem;
+      max-width: 520px;
+      font-size: 1.25rem;
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    /* ===== SECTIONS COMMON ===== */
+    .section {
+      padding: var(--section-pad) var(--page-pad);
+    }
+    .section-inner {
+      max-width: var(--content-max);
+      margin: 0 auto;
+    }
+    .section-alt {
+      background: var(--surface);
+    }
+    .section-headline {
+      max-width: 700px;
+    }
+    .section-desc {
+      max-width: 560px;
+      margin-top: 1rem;
+    }
+
+    /* ===== PROBLEM SECTION ===== */
+    .problem-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+      margin-top: 4rem;
+    }
+    .problem-card .card-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.875rem;
+      color: var(--accent);
+      margin-bottom: 1rem;
+    }
+    .problem-card h3 {
+      margin-bottom: 0.75rem;
+    }
+
+    /* ===== HIDDEN COSTS ===== */
+    .costs-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+      margin-top: 4rem;
+    }
+    .cost-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 2rem;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+    .cost-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+    }
+    .cost-card:hover {
+      border-color: var(--accent);
+    }
+    .cost-card.red::before { background: var(--status-red); }
+    .cost-card.amber::before { background: var(--status-amber); }
+    .cost-metric {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(1.75rem, 3vw, 2.5rem);
+      font-weight: 400;
+      margin-bottom: 0.25rem;
+    }
+    .cost-metric.red { color: var(--status-red); }
+    .cost-metric.amber { color: var(--status-amber); }
+    .cost-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6875rem;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin-bottom: 1.25rem;
+    }
+    .cost-card h3 {
+      margin-bottom: 0.75rem;
+      font-size: 1.1rem;
+    }
+
+    /* ===== SOLUTION SECTION ===== */
+    .workflow {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      margin-top: 4rem;
+    }
+    .workflow-step {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 1.5rem;
+      position: relative;
+    }
+    .workflow-step:not(:last-child) {
+      margin-right: 1rem;
+    }
+    .step-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.875rem;
+      font-weight: 400;
+      margin-bottom: 1rem;
+    }
+    .workflow-connector {
+      position: absolute;
+      top: 50%;
+      right: -1.5rem;
+      width: 1.5rem;
+      height: 2px;
+      background: var(--border);
+      z-index: 1;
+    }
+    .workflow-connector::after {
+      content: '';
+      position: absolute;
+      right: 0;
+      top: -3px;
+      width: 0;
+      height: 0;
+      border-left: 6px solid var(--border);
+      border-top: 4px solid transparent;
+      border-bottom: 4px solid transparent;
+    }
+    .solution-text {
+      max-width: 700px;
+      margin-top: 4rem;
+    }
+    .solution-text p {
+      color: var(--text-secondary);
+    }
+    .solution-text p + p {
+      margin-top: 1rem;
+    }
+
+    /* ===== COMPARISON SECTION ===== */
+    .comparison-wrap {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    .comparison-table-wrap {
+      margin-top: 4rem;
+      overflow-x: auto;
+    }
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .comparison-table th {
+      background: var(--surface);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6875rem;
+      font-weight: 400;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 16px 24px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .comparison-table th:last-child {
+      background: rgba(34, 197, 94, 0.06);
+      color: var(--status-green);
+    }
+    .comparison-table td {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+    .comparison-table tr {
+      transition: var(--transition);
+    }
+    .comparison-table tr:nth-child(even) {
+      background: rgba(13, 13, 13, 0.5);
+    }
+    .comparison-table tr:hover {
+      background: var(--surface-hover);
+    }
+    .comparison-table td:first-child {
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    .comparison-table td:nth-child(2) {
+      color: var(--text-secondary);
+      font-size: 0.9375rem;
+    }
+    .comparison-table td:last-child {
+      color: var(--status-green);
+      font-weight: 500;
+      font-size: 0.9375rem;
+      background: rgba(34, 197, 94, 0.03);
+    }
+    .check-icon {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .comp-note {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--text-secondary);
+      margin-top: 0.5rem;
+      opacity: 0.7;
+    }
+
+    /* ===== DELIVERABLES SECTION ===== */
+    .deliverables-grid {
+      display: grid;
+      grid-template-columns: 55% 45%;
+      gap: 4rem;
+      margin-top: 4rem;
+    }
+    .deliverable-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1.5rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .deliverable-item:last-child {
+      border-bottom: none;
+    }
+    .deliverable-icon {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+    }
+    .deliverable-item h3 {
+      margin-bottom: 0.5rem;
+      font-size: 1.1rem;
+    }
+    .how-starts-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 2.5rem;
+    }
+    .how-starts-card h3 {
+      margin-bottom: 2rem;
+    }
+    .how-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1.5rem 0;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .how-step:last-child {
+      border-bottom: none;
+    }
+    .how-step-num {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.875rem;
+      font-weight: 400;
+    }
+    .how-step-title {
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 0.25rem;
+    }
+    .how-step-desc {
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+    }
+    .how-footer {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 2rem;
+      text-align: center;
+    }
+    /* ===== CONTACT FORM ===== */
+    .contact-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 2.5rem;
+      max-width: 560px;
+      margin: 0 auto;
+      text-align: left;
+    }
+
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6875rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .contact-form input,
+    .contact-form textarea {
+      width: 100%;
+      padding: 12px 16px;
+      background: #0D0D0D;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-btn);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9375rem;
+      line-height: 1.5;
+      transition: var(--transition);
+      outline: none;
+    }
+
+    .contact-form input::placeholder,
+    .contact-form textarea::placeholder {
+      color: #555;
+    }
+
+    .contact-form input:focus,
+    .contact-form textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .contact-form textarea {
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .btn-full {
+      width: 100%;
+      margin-top: 0.5rem;
+    }
+
+    /* Alt contact methods */
+    .contact-alt {
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .alt-divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .alt-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border-subtle);
+    }
+
+    .alt-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .contact-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      justify-content: center;
+    }
+
+    .contact-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      transition: var(--transition);
+      padding: 6px 14px;
+      border-radius: var(--radius-btn);
+      border: 1px solid transparent;
+    }
+
+    .contact-link:hover {
+      color: var(--text-primary);
+      border-color: var(--border);
+      background: rgba(255,255,255,0.03);
+    }
+
+    .contact-link--linkedin:hover {
+      color: #60a5fa;
+      border-color: rgba(96, 165, 250, 0.25);
+    }
+
+    /* Responsive contact */
+    @media (max-width: 560px) {
+      .contact-card {
+        padding: 1.5rem;
+      }
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+      .contact-links {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .contact-link {
+        justify-content: center;
+      }
+    }
+    /* ===== FOOTER ===== */
+    .footer {
+      background: var(--void);
+      border-top: 1px solid var(--border-subtle);
+      padding: 2rem var(--page-pad);
+    }
+    .footer-inner {
+      max-width: var(--content-max);
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-brand {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--text-secondary);
+    }
+    .footer-copy {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1024px) {
+      .costs-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 768px) {
+      .problem-grid { grid-template-columns: 1fr; }
+      .costs-grid { grid-template-columns: 1fr; }
+      .workflow { flex-direction: column; }
+      .workflow-step:not(:last-child) {
+        margin-right: 0;
+        margin-bottom: 1rem;
+      }
+      .workflow-connector {
+        display: none;
+      }
+      .deliverables-grid { grid-template-columns: 1fr; }
+      .comparison-table th,
+      .comparison-table td { padding: 14px 16px; }
+      .hero-text { bottom: 8vh; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== NAVIGATION ===== -->
+  <nav class="nav" id="nav">
+    <div class="nav-inner">
+      <span class="nav-brand">QA AUDIT</span>
+      <a href="#contact" class="nav-cta">Get Audit</a>
+    </div>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="hero">
+    <div class="hero-canvas" id="heroCanvas"></div>
+    <div class="hero-text">
+      <h1 class="h1 hero-line" id="heroLine1">Your Support Conversations</h1>
+      <h1 class="h1 hero-line" id="heroLine2">Are Hiding Critical Issues</h1>
+      <p class="hero-sub" id="heroSub">AI-assisted audits + human judgment. I review every conversation against your rules — so nothing slips through.</p>
+    </div>
+  </section>
+
+  <!-- ===== PROBLEM ===== -->
+  <section class="section" id="problem">
+    <div class="section-inner">
+      <p class="section-label">// THE PROBLEM</p>
+      <h2 class="h2 section-headline">Support teams handle more conversations than manual QA can review.</h2>
+      <p class="body section-desc">Most QA processes only sample a small slice of the work. Important issues stay hidden. Agents repeat mistakes. Managers waste time.</p>
+      <div class="problem-grid">
+        <div class="card problem-card">
+          <span class="card-num">01</span>
+          <h3>Too Many Conversations</h3>
+          <p class="body-sm">Support teams handle more chats, calls, and tickets than manual QA can realistically review. The queue never ends.</p>
+        </div>
+        <div class="card problem-card">
+          <span class="card-num">02</span>
+          <h3>Tiny Sample Sizes</h3>
+          <p class="body-sm">Most QA processes only sample a small slice of the work, so important issues stay hidden until they become bigger problems.</p>
+        </div>
+        <div class="card problem-card">
+          <span class="card-num">03</span>
+          <h3>Agents Repeat Mistakes</h3>
+          <p class="body-sm">Agents repeat the same mistakes when feedback arrives too late. By the time a problem is flagged, the pattern is already ingrained.</p>
+        </div>
+        <div class="card problem-card">
+          <span class="card-num">04</span>
+          <h3>Managers Stuck Reviewing</h3>
+          <p class="body-sm">Managers spend hours checking records, building spreadsheets, and filling scorecards instead of actually coaching their team.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== HIDDEN COSTS ===== -->
+  <section class="section section-alt" id="costs">
+    <div class="section-inner">
+      <p class="section-label">// THE HIDDEN COSTS</p>
+      <h2 class="h2 section-headline">What You Don't Catch, You Can't Fix</h2>
+      <p class="body section-desc">Missed compliance, wasted time, inconsistent scoring, and lost revenue — the real price of partial QA.</p>
+      <div class="costs-grid">
+        <div class="cost-card red">
+          <div class="cost-metric red">47%</div>
+          <div class="cost-label">of compliance issues missed</div>
+          <h3>Missed Compliance &amp; Risk</h3>
+          <p class="body-sm">Regulatory violations, policy breaches, and tone problems go undetected in unsampled conversations.</p>
+        </div>
+        <div class="cost-card amber">
+          <div class="cost-metric amber">12+ hrs</div>
+          <div class="cost-label">per week on manual QA</div>
+          <h3>Wasted Manager Time</h3>
+          <p class="body-sm">Spreadsheets, call reviews, manual scorecards — hours that should go toward coaching and team development.</p>
+        </div>
+        <div class="cost-card amber">
+          <div class="cost-metric amber">3.2x</div>
+          <div class="cost-label">variance between reviewers</div>
+          <h3>Inconsistent Scoring</h3>
+          <p class="body-sm">Different reviewers apply different standards. Scorecards that change from week to week mean unreliable data.</p>
+        </div>
+        <div class="cost-card red">
+          <div class="cost-metric red">$ &uarr;</div>
+          <div class="cost-label">churn &amp; refund cost</div>
+          <h3>Lost Revenue</h3>
+          <p class="body-sm">When problems aren't caught quickly, customers churn, refunds spike, and your team's reputation takes a hit.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SOLUTION ===== -->
+  <section class="section" id="solution">
+    <div class="section-inner">
+      <p class="section-label">// THE SOLUTION</p>
+      <h2 class="h2 section-headline">A Service, Not Software</h2>
+      <p class="body section-desc">I review your conversations using my custom audit workflow. AI handles the speed. I bring the judgment.</p>
+      <div class="workflow">
+        <div class="workflow-step">
+          <div class="step-num">1</div>
+          <h3>AI-Assisted Scan</h3>
+          <p class="body-sm">Conversations are scanned for patterns, risks, and anomalies using custom AI workflows.</p>
+          <div class="workflow-connector"></div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">2</div>
+          <h3>Human Review</h3>
+          <p class="body-sm">I personally review each flagged conversation against your specific rules and priorities.</p>
+          <div class="workflow-connector"></div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">3</div>
+          <h3>Custom Scoring</h3>
+          <p class="body-sm">Every interaction is scored against your policies — not a generic template. Your language, your standards.</p>
+          <div class="workflow-connector"></div>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">4</div>
+          <h3>Coaching Notes</h3>
+          <p class="body-sm">Clear, actionable coaching notes and next steps that managers can use immediately.</p>
+        </div>
+      </div>
+      <div class="solution-text">
+        <p>This is not a boxed software product. It is a service I run using my system, my review, and my experience.</p>
+        <p>You get the speed of AI with the accuracy of human judgment — because some things need a real person to catch.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== COMPARISON ===== -->
+  <section class="section" id="comparison">
+    <div class="section-inner comparison-wrap">
+      <p class="section-label" style="text-align:center">// THE DIFFERENCE</p>
+      <h2 class="h2" style="text-align:center">Why This Approach Works</h2>
+      <div class="comparison-table-wrap">
+        <table class="comparison-table">
+          <thead>
+            <tr>
+              <th>Dimension</th>
+              <th>Traditional QA</th>
+              <th>This Service</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Coverage</td>
+              <td>Random sampling</td>
+              <td>
+                <span class="check-icon">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 8 6.5 11.5 13 4.5"/></svg>
+                  100% of provided conversations
+                </span>
+                <div class="comp-note">You see the real pattern, not a tiny sample.</div>
+              </td>
+            </tr>
+            <tr>
+              <td>Setup</td>
+              <td>Heavy implementation &amp; IT involvement</td>
+              <td>
+                <span class="check-icon">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 8 6.5 11.5 13 4.5"/></svg>
+                  Fast turnaround, no heavy setup
+                </span>
+                <div class="comp-note">Easy to start. No IT required.</div>
+              </td>
+            </tr>
+            <tr>
+              <td>Scorecards</td>
+              <td>Generic templates</td>
+              <td>
+                <span class="check-icon">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 8 6.5 11.5 13 4.5"/></svg>
+                  Custom to your rules &amp; team language
+                </span>
+                <div class="comp-note">The output matches your process.</div>
+              </td>
+            </tr>
+            <tr>
+              <td>Review Method</td>
+              <td>AI-only or human-only</td>
+              <td>
+                <span class="check-icon">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 8 6.5 11.5 13 4.5"/></svg>
+                  AI scanning + human judgment
+                </span>
+                <div class="comp-note">Speed with judgment.</div>
+              </td>
+            </tr>
+            <tr>
+              <td>Output</td>
+              <td>Raw data dumps</td>
+              <td>
+                <span class="check-icon">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 8 6.5 11.5 13 4.5"/></svg>
+                  Clear coaching notes, ready to act on
+                </span>
+                <div class="comp-note">Less noise, more action.</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DELIVERABLES ===== -->
+  <section class="section section-alt" id="deliverables">
+    <div class="section-inner">
+      <p class="section-label">// DELIVERABLES</p>
+      <h2 class="h2 section-headline">Everything You Get</h2>
+      <div class="deliverables-grid">
+        <div class="deliverables-list">
+          <div class="deliverable-item">
+            <svg class="deliverable-icon" viewBox="0 0 20 20" fill="none" stroke="#22C55E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="8"/><polyline points="6.5 10.5 9 13 14 8"/></svg>
+            <div>
+              <h3>QA Score Summary</h3>
+              <p class="body-sm">A clear overall score with breakdown by category and agent.</p>
+            </div>
+          </div>
+          <div class="deliverable-item">
+            <svg class="deliverable-icon" viewBox="0 0 20 20" fill="none" stroke="#F59E0B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.3 3.3L2.7 15a1 1 0 00.9 1.5h13.2a1 1 0 00.9-1.5L11.1 3.3a1 1 0 00-1.8 0z"/><line x1="10" y1="8" x2="10" y2="12"/><line x1="10" y1="14.5" x2="10.01" y2="14.5"/></svg>
+            <div>
+              <h3>Risk Flags &amp; Examples</h3>
+              <p class="body-sm">Specific conversations flagged with context and severity ratings.</p>
+            </div>
+          </div>
+          <div class="deliverable-item">
+            <svg class="deliverable-icon" viewBox="0 0 20 20" fill="none" stroke="#FF3B5C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 17.5v-1.5a3 3 0 00-3-3h-5a3 3 0 00-3 3v1.5"/><circle cx="10" cy="6.5" r="3"/></svg>
+            <div>
+              <h3>Agent Coaching Notes</h3>
+              <p class="body-sm">Per-agent feedback with actionable improvement suggestions.</p>
+            </div>
+          </div>
+          <div class="deliverable-item">
+            <svg class="deliverable-icon" viewBox="0 0 20 20" fill="none" stroke="#22C55E" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 2 3 11 10 11 9 18 17 9 10 9 11 2"/></svg>
+            <div>
+              <h3>Priority Actions for Managers</h3>
+              <p class="body-sm">A short, ranked list of what to fix first — no noise, just next steps.</p>
+            </div>
+          </div>
+        </div>
+        <div class="how-starts-card">
+          <h3>How It Starts</h3>
+          <div class="how-step">
+            <div class="how-step-num">1</div>
+            <div>
+              <div class="how-step-title">Send 10–50 sample conversations</div>
+              <div class="how-step-desc">Any format — chat logs, call transcripts, tickets.</div>
+            </div>
+          </div>
+          <div class="how-step">
+            <div class="how-step-num">2</div>
+            <div>
+              <div class="how-step-title">I review with the audit workflow</div>
+              <div class="how-step-desc">AI scan + my manual review against your rules.</div>
+            </div>
+          </div>
+          <div class="how-step">
+            <div class="how-step-num">3</div>
+            <div>
+              <div class="how-step-title">You receive findings + next steps</div>
+              <div class="how-step-desc">A short summary with suggested actions. Zero friction.</div>
+            </div>
+          </div>
+          <div class="how-footer">No heavy implementation needed at the start.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CTA / CONTACT ===== -->
+  <section class="section cta-section" id="contact">
+    <div class="cta-glow" id="ctaGlow"></div>
+    <div class="cta-content">
+      <p class="section-label cta-fade">// GET STARTED</p>
+      <h2 class="h2 cta-fade">See What's Hiding in Your Conversations</h2>
+      <p class="body cta-fade" style="margin:1.5rem auto 0;max-width:520px">
+        Send your sample conversations. I'll run the audit. You'll know exactly where to focus — within days, not weeks.
+      </p>
+
+      <div class="cta-btn-wrap">
+        <div class="contact-card">
+          <form action="https://formspree.io/f/xwvzjwlp" method="POST" class="contact-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="name">Name</label>
+                <input type="text" id="name" name="name" placeholder="Your name" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="you@company.com" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="company">Company / Team</label>
+              <input type="text" id="company" name="company" placeholder="Acme Inc.">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="message">What do you need audited?</label>
+              <textarea id="message" name="message" rows="4" placeholder="Tell me about your support volume, channels (chat/email/voice), and any specific rules you want checked." required></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary btn-full">Request Your Audit</button>
+          </form>
+
+          <div class="contact-alt">
+            <div class="alt-divider">
+              <span class="alt-line"></span>
+              <span class="alt-text">or reach out directly</span>
+              <span class="alt-line"></span>
+            </div>
+            <div class="contact-links">
+              <a href="mailto:ehab.youssiff@gmail.com?subject=QA%20Audit%20Request" class="contact-link">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                  <polyline points="22,6 12,13 2,6"/>
+                </svg>
+                ehab.youssiff@gmail.com
+              </a>
+              <a href="https://www.linkedin.com/in/ehab-ahmed-9467741b3/" target="_blank" rel="noopener noreferrer" class="contact-link contact-link--linkedin">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
+                </svg>
+                Connect on LinkedIn
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <span class="footer-brand">QA AUDIT</span>
+      <span class="footer-copy">&copy; <script>document.write(new Date().getFullYear())</script></span>
+    </div>
+  </footer>
+
+  <!-- ===== SCRIPTS ===== -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script>
+    /* ---------- Hero Entrance (GSAP only) ---------- */
+    gsap.to('#heroLine1', { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', delay: 0.5 });
+    gsap.to('#heroLine2', { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', delay: 0.9 });
+    gsap.to('#heroSub', { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out', delay: 1.3 });
+
+    /* ---------- CTA Entrance (GSAP only, no ScrollTrigger) ---------- */
+    gsap.to('#ctaGlow', { opacity: 1, duration: 1.2, ease: 'power2.out', delay: 2.5 });
+    gsap.to('.cta-fade', { opacity: 1, y: 0, duration: 0.6, stagger: 0.15, ease: 'power3.out', delay: 2.7 });
+    gsap.to('.cta-btn-wrap', { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(1.7)', delay: 3.2 });
+
+    /* ---------- Nav Scroll Behavior ---------- */
+    const nav = document.getElementById('nav');
+    window.addEventListener('scroll', () => {
+      nav.classList.toggle('scrolled', window.scrollY > window.innerHeight);
+    }, { passive: true });
+
+    /* ---------- Lazy-load Hero Background Animation ---------- */
+    (function() {
+      const heroBg = document.getElementById('heroCanvas');
+      function activate() {
+        if (heroBg) heroBg.classList.add('active');
+      }
+      // Auto-start after 2.5s
+      setTimeout(activate, 2500);
+      // Or on first interaction
+      window.addEventListener('mousemove', activate, { once: true });
+      window.addEventListener('click', activate, { once: true });
+      window.addEventListener('scroll', activate, { once: true });
+      window.addEventListener('touchstart', activate, { once: true });
+    })();
+  </script>
+</body>
+</html>
